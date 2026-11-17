@@ -1,0 +1,55 @@
+{
+  "comment": "Upstream sources, each pinned by commit. build.mjs fetches them into .upstream/ (git-ignored) and compiles them as they are; nothing here is ever modified.",
+  "sources": {
+    "HachimoDock": {
+      "url": "https://github.com/ai-maker-lab/HachimoDock",
+      "commit": "65b49bf99f97a1af913b546eb511c1750ef0fdc8",
+      "licence": "HachimoDock Project License (not open source; see LICENSE.HachimoDock and the README)",
+      "sparse": ["firmware", "pc/public/terrier-clips/p4-ready", "pc/builtin-clawpkgs"],
+      "note": "Firmware 0.7.103-p4-r181, PlatformIO env esp32_p4_evboard, ESP-IDF 5.5.1. The firmware tree equals the R181 build commit 6407092 and is unchanged up to upstream main 2642555 (2026-11-17).",
+      "usedBy": ["hachimodock"]
+    },
+    "libs/h264bsd": {
+      "url": "https://github.com/oneam/h264bsd",
+      "commit": "42bcb5d753ad86d84903354bf3c68423c28adb7b",
+      "licence": "BSD-3-Clause",
+      "sparse": ["src"],
+      "note": "Open-source H.264 decoder in place of the closed esp_h264 software decoder (upstream ships esp_h264 1.3.6 as a prebuilt library only).",
+      "usedBy": ["hachimodock"]
+    },
+    "libs/miniz": {
+      "url": "https://github.com/richgel999/miniz",
+      "commit": "293d4db1b7d0ffee9756d035b9ac6f7431ef8492",
+      "tag": "3.0.2",
+      "licence": "MIT",
+      "note": "Upstream uses the miniz (tinfl_*) in the ESP chip ROM; the browser build compiles the same open-source code.",
+      "usedBy": ["hachimodock"]
+    },
+    "libs/lvgl": {
+      "url": "https://github.com/lvgl/lvgl",
+      "commit": "c016f72d4c125098287be5e83c0f1abed4706ee5",
+      "tag": "v9.4.0",
+      "licence": "MIT",
+      "sparse": ["src"],
+      "note": "lvgl/lvgl 9.4.0 as pinned by upstream dependencies.lock; only the font module and TJPGD are compiled (the firmware builds with BSP_CONFIG_NO_GRAPHIC_LIB).",
+      "usedBy": ["hachimodock"]
+    },
+    "libs/mbedtls": {
+      "url": "https://github.com/Mbed-TLS/mbedtls",
+      "commit": "c765c831e5c2a0971410692f92f7a81d6ec65ec2",
+      "tag": "v3.6.4",
+      "licence": "Apache-2.0",
+      "sparse": ["library", "include"],
+      "note": "The mbedtls version of ESP-IDF 5.5.1; the firmware uses only base64 and sha256.",
+      "usedBy": ["hachimodock"]
+    },
+    "libs/libfvad": {
+      "url": "https://github.com/dpirch/libfvad",
+      "commit": "532ab666c20d3cfda38bca63abbb0f152706c369",
+      "licence": "BSD-3-Clause",
+      "sparse": ["include", "src"],
+      "note": "Open-source WebRTC VAD used by the stand-in for the closed ESP-SR library.",
+      "usedBy": ["hachimodock"]
+    }
+  }
+}

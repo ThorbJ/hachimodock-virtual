@@ -1,0 +1,16 @@
+{
+  "name": "hachimodock-virtual",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HachimoDock's real firmware on virtual hardware in the browser (unofficial).",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "dependencies": {
+    "esp32-virtual-hardware": "github:ThorbJ/esp32-virtual-hardware#f78e31a4c4743a4037d3bd3954c4075875731ca4"
+  }
+}

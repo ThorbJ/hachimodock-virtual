@@ -7,8 +7,9 @@ import { readPackage } from 'esp32-virtual-hardware/package';
 import { checkNodesInModel, checkPackageFiles, PACKAGE_MAX_BYTES, validateDeviceDescription } from 'esp32-virtual-hardware/device-description';
 import { CONFIGS, KIT } from '../device.mjs';
 import { packagePath } from './lib/package-device.mjs';
+import { kitModel } from '../kit-model.mjs';
 
-const kitModel = JSON.parse(readFileSync(new URL('./fixtures/kit-model-nodes.json', import.meta.url), 'utf8'));
+const kitGlb = await kitModel();
 const lock = JSON.parse(readFileSync(new URL('../upstream.lock.json', import.meta.url), 'utf8'));
 
 for (const config of CONFIGS) {
@@ -19,7 +20,7 @@ for (const config of CONFIGS) {
 
     assert.deepEqual(validateDeviceDescription(description).issues, []);
     assert.deepEqual(await checkPackageFiles(description, files), []);
-    assert.deepEqual(checkNodesInModel(description, kitModel.nodes), []);
+    assert.deepEqual(checkNodesInModel(description, kitGlb), []);
 
     assert.deepEqual(description.appliesTo, { kit: KIT, options: config.options });
     assert.equal(description.firmware.upstream.commit, lock.sources.HachimoDock.commit);

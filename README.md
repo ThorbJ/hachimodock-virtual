@@ -9,7 +9,7 @@ HachimoDock ([ai-maker-lab/HachimoDock](https://github.com/ai-maker-lab/HachimoD
 ## How it works
 
 - The upstream firmware is compiled to WebAssembly as it is, from the commit pinned in [`upstream.lock.json`](upstream.lock.json); `build.mjs` fetches it into `.upstream/` (git-ignored). No upstream source is copied into or patched in this repository.
-- Only the lowest layer, the code that drives the ESP32-P4's peripherals, is replaced: the shared virtual hardware of esp32-virtual-hardware ([v0.1.0](https://github.com/ThorbJ/esp32-virtual-hardware/tree/v0.1.0), pinned in `package.json`) and this device's layer in [`vhw/`](vhw/). Every replaced upstream file is listed below with its reason.
+- Only the lowest layer, the code that drives the ESP32-P4's peripherals, is replaced: the shared virtual hardware of esp32-virtual-hardware ([v0.2.0](https://github.com/ThorbJ/esp32-virtual-hardware/tree/v0.2.0), pinned in `package.json`) and this device's layer in [`vhw/`](vhw/). Every replaced upstream file is listed below with its reason.
 - The brain stays where it is with the real HachimoDock: the desktop app HachimiDock on your computer, reading your own coding agent. The virtual HachimoDock connects to it like a real one, over the app's local virtual device connection `ws://127.0.0.1:23340/virtual-device`, with the same JSON Lines as over the kit's USB serial port. Until the upstream app has that connection, use [ThorbJ/HachimoDock](https://github.com/ThorbJ/HachimoDock), a fork that adds it beside USB.
 
 ## Firmware version
@@ -20,11 +20,22 @@ HachimoDock ([ai-maker-lab/HachimoDock](https://github.com/ai-maker-lab/HachimoD
 | Firmware version | `0.7.103-p4-r181` (`PROJECT_VER` of `firmware/CMakeLists.txt`; build id `0.7.103-p4-r181+65b49bf99f97`) |
 | Build | PlatformIO env `esp32_p4_evboard` (ESP32-P4 chip revision v1, ESP-IDF 5.5.1) |
 
-The firmware tree at this commit is the same as the R181 build commit `6407092` and has not changed in the public repository since (checked up to `2642555`, 2026-11-17). Later official releases (`0.7.103-p4-r229`, desktop app v0.1.230 and later) are published as binaries only; their source is not in the public repository, so they cannot be built here.
+The firmware tree at this commit is the same as the R181 build commit `6407092` and has not changed in the public repository since (checked up to `2642555`, 2026-11-17).
+
+**This is not the newest HachimoDock firmware.** A HachimoDock is flashed by its owner: a new device with the official full flashing kit of the [latest release](https://github.com/ai-maker-lab/HachimoDock/releases/latest), later ones through the desktop app's 「固件升级」 (it writes the OTA images bundled in the installer). On 2026-11-17 that is release v0.1.232 with firmware **R273** (`0.7.103-p4-r273-wifi6`, WiFi6 board, ESP32-P4 v1) or **R272** (WiFi6 v3, Pico). Those are published as binaries only: the release notes say the source archives are the public baseline, the flashing kit's `package-manifest.json` says `"publicSourceIncluded": false`, and no public branch, tag or fork holds their source. This repository builds from source, so it builds **R181, the newest firmware whose source is public**. When upstream publishes a newer firmware source, the pin moves to it.
+
+What the official firmware has since R181 (from the release notes of v0.1.217, v0.1.230 and v0.1.232), and this build does not:
+
+- a system settings page on the device (volume, city, Wi-Fi pairing; long press SW3 or from the component centre);
+- Wi-Fi: pairing with the computer on the local network, agent state, task bubbles and the done chime over Wi-Fi, switching the followed agent over Wi-Fi (a virtual device has no Wi-Fi either way);
+- custom Bluetooth shortcut keys (WiFi6 v3 only);
+- WebAssembly components (a WASM runtime, larger modules, offline component audio);
+- a different set of built-in components: R273 has 27 (adds `inkline-gomoku`, `xiangqi`, `wasm-piano`, `wasm-2046`), R181 has 29 (with `hachimi-home`, `hachimi-garden`, `hachimi-weather`, `daily-almanac`, `upcoming-todos`, `hachimi-break`, which R273 no longer builds in; its 「想法与待办」 keeps notes and todos together);
+- smaller fixes: USB audio recovery, USB transfer, reconnecting after an upgrade, the native 640×480 input mapping.
 
 ## Packages
 
-`node build.mjs` makes one virtual device package (`*.vdpkg.tgz`, device description format 1 of esp32-virtual-hardware) for the Kit's default configuration and one per hardware-changing Option. Each package's `device.json` names its Kit and Options (the shop's identifiers) and nodes of the Kit's current Kit model.
+`node build.mjs` makes one virtual device package (`*.vdpkg.tgz`, device description format 2 of esp32-virtual-hardware) for the Kit's default configuration and one per hardware-changing Option. Each package's `device.json` names its Kit and Options (the shop's identifiers) and nodes of the Kit's current Kit model.
 
 | Package | Kit | Options | Hardware |
 |---|---|---|---|
@@ -32,6 +43,8 @@ The firmware tree at this commit is the same as the R181 build commit `6407092` 
 | `hachimodock-screen-no-touch` | `kit_hachimodock_esp32p4_v2` | `bom_hachimodock_esp32p4_v2_screen` | the same screen without touch: no touch controller on the I2C bus |
 
 Both run the same firmware; only the virtual I2C bus differs (`vhw/src/i2c_bus.c`, `VHW_TOUCH_PANEL`). The firmware then finds no touch controller and tells the desktop app it has no touch, and the package declares no touch input.
+
+On the Kit model, both put the picture on the display face of `touch-glass` (its primitive 0), mirrored vertically (`flipY`, because that face's texture coordinates run bottom-up), and hide the official welcome animation planes (`official-screen-frame-*`) while the device runs. The Kit model the node names refer to is pinned by sha256 in [`kit-model.json`](kit-model.json) (the Kit model the shop publishes for this Kit).
 
 ## Replaced upstream files
 
@@ -82,7 +95,7 @@ npm test                    # Node tests on the built packages, no browser (abou
 
 Without `--dev` the build refuses uncommitted changes, because each package records the commit of this repository it was built from (`firmware.virtualDevice.commit`). Commit first, then build the packages you upload. Built firmware is not committed.
 
-The tests drive each package's firmware through the virtual device interface only: the screen is not all black after power on; the same inputs give the same frames; buttons, joystick and touch change the picture as upstream's controls describe; the screen without touch ignores touches; an agent state sent over the computer byte stream changes the pet; the "done" chime plays; and every package passes the device description checks of esp32-virtual-hardware, with every node it names present in the Kit model (`tests/fixtures/kit-model-nodes.json`; refresh it with `node tools/kit-model-nodes.mjs <kit.glb> <published URL>` when the Kit model changes).
+The tests drive each package's firmware through the virtual device interface only: the screen is not all black after power on; the same inputs give the same frames; buttons, joystick and touch change the picture as upstream's controls describe; the screen without touch ignores touches; an agent state sent over the computer byte stream changes the pet; the "done" chime plays; every package passes the device description checks of esp32-virtual-hardware against the pinned Kit model; and, through the shared three.js viewer code on that Kit model, the picture shows upright on the display face seen from the front and a touch at its top-left reaches the panel where the firmware draws its top-left. The tests download the Kit model once into `.cache/` (or use `HACHIMODOCK_KIT_GLB=<file>`); when the shop publishes a new one, update `kit-model.json`.
 
 ## License
 

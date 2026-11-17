@@ -1,4 +1,4 @@
-// HachimoDock's virtual device: the configurations we build and the device description (设备说明, format 1 of
+// HachimoDock's virtual device: the configurations we build and the device description (设备说明, format 2 of
 // esp32-virtual-hardware) each package carries. build.mjs packs with it; the tests read the descriptions from the packages.
 //
 // One package per Kit default configuration plus one per hardware-changing Option (the shop's identifiers: Kit id, BOM line
@@ -57,7 +57,7 @@ export function describe({ config, firmwareVersion, upstreamCommit, virtualDevic
     ...(config.touch ? [{ kind: 'touch', node: 'touch-glass' }] : []),
   ];
   return {
-    formatVersion: 1,
+    formatVersion: 2,
     device: { id: 'hachimodock' },
     appliesTo: { kit: KIT, options: [...config.options] },
     firmware: {
@@ -81,12 +81,16 @@ export function describe({ config, firmwareVersion, upstreamCommit, virtualDevic
       out: ['screen', 'speaker', 'hostTx', 'log'],
     },
     screen: {
+      // The glass is one mesh with two primitives: 0 = the unlit display face (with texture coordinates), 1 = the clear-coated edge.
       node: 'touch-glass',
-      materialIndex: 0,
+      face: { primitive: 0 },
       // ST7701S native scan: 480 columns × 640 rows (portrait). The firmware draws a 640×480 landscape canvas and writes it
       // rotated (native[x*480 + (479-y)] = logical[y*640 + x]), so the native picture turned 270° clockwise is what people see.
       panel: { width: 480, height: 640, format: 'rgb565' },
       rotateCW: 270,
+      // The face's texture coordinates run bottom-up (v = 0 at the bottom edge of the glass, unlike glTF's top-down), so the
+      // upright picture is mirrored vertically to show upright (tests/kit-model.test.mjs).
+      flipY: true,
       area: {
         x: round((1 - ACTIVE.w / GLASS.w) / 2),
         y: round((1 - ACTIVE.h / GLASS.h) / 2),
@@ -96,6 +100,9 @@ export function describe({ config, firmwareVersion, upstreamCommit, virtualDevic
       background: '#080f13',
     },
     inputs,
+    // The Kit model carries the official welcome animation as 225 planes over the display face (for the shop's Kit page);
+    // the running firmware draws the screen instead.
+    hide: ['official-screen-frame-*'],
     // The desktop app HachimiDock's local virtual device connection (same JSON Lines as over the CH343 USB serial port).
     hostLink: { port: 23340, path: '/virtual-device', protocol: 'JSON Lines' },
     mic: { sampleRate: 16000 },

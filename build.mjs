@@ -160,11 +160,8 @@ for (const config of CONFIGS) {
   const own = PER_CONFIG.map((f) => ({ src: path.join(repo, 'vhw/src', f), lang: 'c', flags: flagsFor(config.defines) }));
   const objs = [...commonObjs, ...await compileAll(own, { objDir: path.join(dir, 'obj'), force })];
   const moduleFile = path.join(dir, path.basename(MODULE));
-  // Linked from the repository folder with a relative output path: emscripten's file packager writes the output path into
-  // the module (the preload's run dependency name), and a published module must not carry the builder's local folders.
-  process.chdir(repo);
   await link(objs, {
-    out: path.relative(repo, moduleFile),
+    out: moduleFile,
     force,
     flags: firmwareLinkFlags({
       exportName: 'createHachimoDockFirmware', memoryMB: RUNTIME.memoryMB, threads: RUNTIME.threads, exported: ['_vhw_vt_dump'],

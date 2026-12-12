@@ -44,7 +44,7 @@ What the official firmware has since R181 (from the release notes of v0.1.217, v
 
 Both run the same firmware; only the virtual I2C bus differs (`vhw/src/i2c_bus.c`, `VHW_TOUCH_PANEL`). The firmware then finds no touch controller and tells the desktop app it has no touch, and the package declares no touch input.
 
-On the Kit model, both put the picture on the display face of `touch-glass` (its primitive 0), mirrored vertically (`flipY`, because that face's texture coordinates run bottom-up), and hide the official welcome animation planes (`official-screen-frame-*`) while the device runs. The Kit model the node names refer to is pinned by sha256 in [`kit-model.json`](kit-model.json) (the Kit model the shop publishes for this Kit).
+On the Kit model, both put the picture on the face mesh of the node named `display` (under the screen part `screen`; `face.path [0]`, primitive 0), whose texture coordinates span the active area; the default configuration takes touches there too. A name survives Kit model rebuilds, an index path does not. The Kit model the node names refer to is pinned by sha256 in [`kit-model.json`](kit-model.json) (the Kit model the shop publishes for this Kit).
 
 ## Replaced upstream files
 
@@ -76,7 +76,7 @@ Libraries that are closed or in the chip's ROM, replaced by open-source code wit
 
 ## Approximations
 
-- **Screen**: the firmware's picture sits centred in the glass opening at 56.896 × 42.672 mm (4:3), where the official welcome animation sits in the Kit model; the real active area is approximate. The native panel is 480×640 portrait; the firmware draws landscape, so the picture is turned 270° clockwise.
+- **Screen**: the firmware's picture fills the display face of the Kit model (the screen part's active area, 4:3). The native panel is 480×640 portrait; the firmware draws landscape and writes it turned, and the display face's texture coordinates (`u` up the screen, `v` to the right) turn it back, so the package passes the native panel as it is (`rotateCW 0`).
 - **Touch controller**: GT911 (the firmware also detects FT6336U and CST826; which one a given batch of the screen carries is not checked). ES7210 is not on the bus; the firmware then records through the ES8311.
 - **Joystick**: pushing towards the screen is up and +X is right, as in upstream's comments; the solder orientation of a real stick's X/Y potentiometers is not checked. Buttons SW1/SW2/SW3 are the keycaps from left to right, as on the PCB silkscreen.
 - **Time**: a virtual clock (the same inputs give the same frames). FreeRTOS priorities and core pinning have no effect; random numbers have a fixed seed.

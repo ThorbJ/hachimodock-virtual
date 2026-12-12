@@ -58,7 +58,7 @@ for (const d of descriptions) {
     image.update({ width, height, pixels });
     const target = { node: d.screen.node, face: d.screen.face };
     nodes.setScreenImage(target, image);
-    nodes.setHidden(d.hide, true);
+    if (d.hide) nodes.setHidden(d.hide, true);
     const face = nodes.faceMesh(target);
     assert.ok(face.material.map?.isDataTexture, 'the picture is on the face mesh');
     model.updateMatrixWorld(true);
@@ -66,7 +66,7 @@ for (const d of descriptions) {
     // Points near three corners of the display, found in world space: the face's bounding box, seen along its normal.
     const box = new THREE.Box3().setFromObject(face);
     const centre = box.getCenter(new THREE.Vector3());
-    const normal = new THREE.Vector3(0, 0, 1).transformDirection(face.matrixWorld);
+    const normal = new THREE.Vector3().fromBufferAttribute(face.geometry.attributes.normal, 0).transformDirection(face.matrixWorld);
     if (normal.z < 0) normal.negate(); // towards the person (+Z)
     const right = new THREE.Vector3(1, 0, 0); // as seen from the front
     const up = new THREE.Vector3().crossVectors(normal, right).normalize(); // up along the tilted glass

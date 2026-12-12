@@ -42,11 +42,9 @@ export const VIRTUAL_MAC = '02:46:4d:53:4e:02';
 const KEYCAPS = ['cad-solid-2', 'cad-solid-3', 'cad-solid-4'];
 const KEY_TRAVEL = { offsetMm: [0, -2.5, 0] };
 
-// Screen: the touch-glass face of the Kit model's screen line. Its texture spans the 74.9 × 51.7 mm opening; the active area
-// (56.896 × 42.672 mm, 4:3 landscape) is centred, where the official welcome animation sits in the same model (approximate).
-const GLASS = { w: 74.9, h: 51.69997 };
-const ACTIVE = { w: 56.896, h: 42.672 };
-const round = (v) => Math.round(v * 1e6) / 1e6;
+// Screen: the display node of the Kit model's screen part, found by name (names survive Kit model rebuilds, index paths do
+// not). Its one child is the face mesh, whose texture coordinates span the active area (0..1).
+const SCREEN = { node: 'display', face: { path: [0], primitive: 0 } };
 
 /** The device description of one configuration. */
 export function describe({ config, firmwareVersion, upstreamCommit, virtualDeviceCommit, files = [] }) {
@@ -54,7 +52,7 @@ export function describe({ config, firmwareVersion, upstreamCommit, virtualDevic
     ...KEYCAPS.map((node, button) => ({ kind: 'button', node, button, press: KEY_TRAVEL })),
     // The stick: pushing towards the screen (model −Z) is up, +X is right; a click near the centre presses it (GPIO4).
     { kind: 'joystick', node: 'stickcap', right: [1, 0, 0], up: [0, 0, -1], radiusMm: 7, button: 3, press: { offsetMm: [0, -1, 0] } },
-    ...(config.touch ? [{ kind: 'touch', node: 'touch-glass' }] : []),
+    ...(config.touch ? [{ kind: 'touch', node: SCREEN.node }] : []),
   ];
   return {
     formatVersion: 2,
@@ -81,28 +79,17 @@ export function describe({ config, firmwareVersion, upstreamCommit, virtualDevic
       out: ['screen', 'speaker', 'hostTx', 'log'],
     },
     screen: {
-      // The glass is one mesh with two primitives: 0 = the unlit display face (with texture coordinates), 1 = the clear-coated edge.
-      node: 'touch-glass',
-      face: { primitive: 0 },
+      ...SCREEN,
       // ST7701S native scan: 480 columns × 640 rows (portrait). The firmware draws a 640×480 landscape canvas and writes it
       // rotated (native[x*480 + (479-y)] = logical[y*640 + x]), so the native picture turned 270° clockwise is what people see.
       panel: { width: 480, height: 640, format: 'rgb565' },
-      rotateCW: 270,
-      // The face's texture coordinates run bottom-up (v = 0 at the bottom edge of the glass, unlike glTF's top-down), so the
-      // upright picture is mirrored vertically to show upright (tests/kit-model.test.mjs).
-      flipY: true,
-      area: {
-        x: round((1 - ACTIVE.w / GLASS.w) / 2),
-        y: round((1 - ACTIVE.h / GLASS.h) / 2),
-        width: round(ACTIVE.w / GLASS.w),
-        height: round(ACTIVE.h / GLASS.h),
-      },
+      // On the display face u runs up the screen and v to the right as seen from the front, so the texture is the native
+      // panel as it is (the face's mapping does the turn): no rotation, no flip (tests/kit-model.test.mjs).
+      rotateCW: 0,
+      area: { x: 0, y: 0, width: 1, height: 1 },
       background: '#080f13',
     },
     inputs,
-    // The Kit model carries the official welcome animation as 225 planes over the display face (for the shop's Kit page);
-    // the running firmware draws the screen instead.
-    hide: ['official-screen-frame-*'],
     // The desktop app HachimiDock's local virtual device connection (same JSON Lines as over the CH343 USB serial port).
     hostLink: { port: 23340, path: '/virtual-device', protocol: 'JSON Lines' },
     mic: { sampleRate: 16000 },

@@ -1,10 +1,11 @@
 // HachimoDock's virtual device: the configurations we build and the device description (设备说明, format 2 of
 // esp32-virtual-hardware) each package carries. build.mjs packs with it; the tests read the descriptions from the packages.
 //
-// One package per Kit default configuration plus one per hardware-changing Option (the shop's identifiers: Kit id, BOM line
-// Option id). Node names are those of the Kit's current Kit model (GLB).
+// One package per Kit default configuration plus one per hardware-changing Option, named as the Project library (thorb-projects)
+// names them: the Kit by its slug, an Option as "<line slug>:<Thorb number>". The library declares which packages of which commit
+// its Kit uses and checks them against its own Kit model. Node names are those of the Kit's current Kit model (GLB).
 
-export const KIT = 'kit_hachimodock_esp32p4_v2';
+export const KIT = 'hachimodock-esp32p4-v2';
 
 /**
  * name: package name (hachimodock-<name>.vdpkg.tgz); options: hardware-changing Options ([] = the Kit default);
@@ -20,7 +21,7 @@ export const CONFIGS = Object.freeze([
   },
   {
     name: 'screen-no-touch',
-    options: ['bom_hachimodock_esp32p4_v2_screen'],
+    options: ['screen:T58458'],
     touch: false,
     defines: ['VHW_TOUCH_PANEL=0'],
     note: 'Option: the 2.8-inch 480×640 MIPI-DSI screen without touch (no touch controller on the I2C bus).',

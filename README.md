@@ -35,12 +35,12 @@ What the official firmware has since R181 (from the release notes of v0.1.217, v
 
 ## Packages
 
-`node build.mjs` makes one virtual device package (`*.vdpkg.tgz`, device description format 2 of esp32-virtual-hardware) for the Kit's default configuration and one per hardware-changing Option. Each package's `device.json` names its Kit and Options (the shop's identifiers) and nodes of the Kit's current Kit model.
+`node build.mjs` makes one virtual device package (`*.vdpkg.tgz`, device description format 2 of esp32-virtual-hardware) for the Kit's default configuration and one per hardware-changing Option. Each package's `device.json` names its Kit and Options as the Project library thorb-projects names them (the Kit's slug; an Option as `<line slug>:<Thorb number>`) and nodes of the Kit's current Kit model.
 
 | Package | Kit | Options | Hardware |
 |---|---|---|---|
-| `hachimodock-default` | `kit_hachimodock_esp32p4_v2` | none (Kit default) | ESP32-P4-WIFI6-M board, 2.8-inch 480×640 MIPI-DSI touchscreen (GT911) |
-| `hachimodock-screen-no-touch` | `kit_hachimodock_esp32p4_v2` | `bom_hachimodock_esp32p4_v2_screen` | the same screen without touch: no touch controller on the I2C bus |
+| `hachimodock-default` | `hachimodock-esp32p4-v2` | none (Kit default) | ESP32-P4-WIFI6-M board, 2.8-inch 480×640 MIPI-DSI touchscreen (GT911) |
+| `hachimodock-screen-no-touch` | `hachimodock-esp32p4-v2` | `screen:T58458` | the same screen without touch: no touch controller on the I2C bus |
 
 Both run the same firmware; only the virtual I2C bus differs (`vhw/src/i2c_bus.c`, `VHW_TOUCH_PANEL`). The firmware then finds no touch controller and tells the desktop app it has no touch, and the package declares no touch input.
 
